@@ -6629,7 +6629,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE (Channel='Microsoft-Windows-PowerShell/Operational' OR Channel='PowerShellCore/Operational') AND (EventID=4104 AND ScriptBlockText LIKE 'function Get-VMRemoteFXPhysicalVideoAdapter {%' ESCAPE '\\')"
+            "SELECT * FROM logs WHERE (Channel='Microsoft-Windows-PowerShell/Operational' OR Channel='PowerShellCore/Operational') AND (EventID=4104 AND ScriptBlockText LIKE '%function Get-VMRemoteFXPhysicalVideoAdapter {%' ESCAPE '\\')"
         ],
         "filename": "",
         "channel": [
@@ -8904,41 +8904,6 @@
         "schema_version": 2
     },
     {
-        "title": "UAC Bypass Via Wsreset",
-        "id": "6ea3bf32-9680-422d-9f50-e90716b12a66",
-        "status": "test",
-        "description": "Unfixed method for UAC bypass from Windows 10. WSReset.exe file associated with the Windows Store. It will run a binary file contained in a low-privilege registry.",
-        "author": "oscd.community, Dmitry Uchakin",
-        "tags": [
-            "attack.privilege-escalation",
-            "attack.t1548.002"
-        ],
-        "falsepositives": [
-            "Unknown"
-        ],
-        "level": "high",
-        "rule": [
-            "SELECT * FROM logs WHERE (EventID=4657 AND (OperationType='New registry value created' OR OperationType='Existing registry value modified')) AND ObjectName LIKE '%\\\\AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2\\\\Shell\\\\open\\\\command' ESCAPE '\\'"
-        ],
-        "filename": "",
-        "channel": [],
-        "eventid": [
-            4657
-        ],
-        "required_fields": [
-            "EventID",
-            "ObjectName",
-            "OperationType"
-        ],
-        "result_type": "event",
-        "source_table": "logs",
-        "logsource": {
-            "product": "windows",
-            "service": "security"
-        },
-        "schema_version": 2
-    },
-    {
         "title": "WINEKEY Registry Modification",
         "id": "b98968aa-dbc0-4a9c-ac35-108363cbf8d5",
         "status": "test",
@@ -9452,7 +9417,7 @@
         "title": "RunMRU Registry Key Deletion - Registry",
         "id": "3a9b8c1e-5b2e-4f7a-9d1c-2a7f3b6e1c55",
         "status": "experimental",
-        "description": "Detects attempts to delete the RunMRU registry key, which stores the history of commands executed via the run dialog.\nIn the clickfix techniques, the phishing lures instruct users to open a run dialog through (Win + R) and execute malicious commands.\nAdversaries may delete this key to cover their tracks after executing commands.\n",
+        "description": "Detects attempts to delete the RunMRU registry key or its values, which stores the history of commands executed via the run dialog.\nIn the clickfix techniques, the phishing lures instruct users to open a run dialog through (Win + R) and execute malicious commands.\nAdversaries may delete this key to cover their tracks after executing commands.\n",
         "author": "Swachchhanda Shrawan Poudel (Nextron Systems)",
         "tags": [
             "attack.stealth",
@@ -9463,7 +9428,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE TargetObject LIKE '%\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\RunMRU' ESCAPE '\\'"
+            "SELECT * FROM logs WHERE TargetObject LIKE '%\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\RunMRU' ESCAPE '\\' OR TargetObject LIKE '%\\\\Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\Explorer\\\\RunMRU\\\\%' ESCAPE '\\'"
         ],
         "filename": "",
         "channel": [],
@@ -10899,7 +10864,7 @@
         "title": "Bypass UAC Using Event Viewer",
         "id": "674202d0-b22a-4af4-ae5f-2eda1f3da1af",
         "status": "test",
-        "description": "Bypasses User Account Control using Event Viewer and a relevant Windows Registry modification",
+        "description": "Detects registry modifications to the mscfile shell open command key, which can be abused to bypass UAC by hijacking the Event Viewer (eventvwr.exe) registry lookup.\n",
         "author": "frack113",
         "tags": [
             "attack.privilege-escalation",
@@ -10911,7 +10876,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE (EventID=4657 AND OperationType='Existing registry value modified') AND (ObjectName LIKE '%\\_Classes\\\\mscfile\\\\shell\\\\open\\\\command\\\\(Default)' ESCAPE '\\' AND (NOT COALESCE((NewValue LIKE '\\%SystemRoot\\%\\\\system32\\\\mmc.exe \"\\%1\" \\%%' ESCAPE '\\'), 0)))"
+            "SELECT * FROM logs WHERE (EventID=4657 AND OperationType='Existing registry value modified') AND (ObjectName LIKE '%\\\\mscfile\\\\shell\\\\open\\\\command\\\\(Default)' ESCAPE '\\' AND (NOT COALESCE((NewValue LIKE '\\%SystemRoot\\%\\\\system32\\\\mmc.exe \"\\%1\" \\%%' ESCAPE '\\' OR NewValue LIKE '\\%\\%SystemRoot\\%\\%\\\\system32\\\\mmc.exe \"\\%\\%1\" \\%\\%%' ESCAPE '\\'), 0)))"
         ],
         "filename": "",
         "channel": [],
@@ -11030,6 +10995,41 @@
         "required_fields": [
             "EventID",
             "NewValue",
+            "ObjectName",
+            "OperationType"
+        ],
+        "result_type": "event",
+        "source_table": "logs",
+        "logsource": {
+            "product": "windows",
+            "service": "security"
+        },
+        "schema_version": 2
+    },
+    {
+        "title": "UAC Bypass Via Wsreset",
+        "id": "6ea3bf32-9680-422d-9f50-e90716b12a66",
+        "status": "test",
+        "description": "Unfixed method for UAC bypass from Windows 10. WSReset.exe file associated with the Windows Store. It will run a binary file contained in a low-privilege registry.",
+        "author": "oscd.community, Dmitry Uchakin",
+        "tags": [
+            "attack.privilege-escalation",
+            "attack.t1548.002"
+        ],
+        "falsepositives": [
+            "Unknown"
+        ],
+        "level": "high",
+        "rule": [
+            "SELECT * FROM logs WHERE (EventID=4657 AND OperationType='Existing registry value modified') AND ObjectName LIKE '%\\\\AppX82a6gwre4fdg3bt635tn5ctqjf8msdd2\\\\Shell\\\\open\\\\command\\\\(Default)' ESCAPE '\\'"
+        ],
+        "filename": "",
+        "channel": [],
+        "eventid": [
+            4657
+        ],
+        "required_fields": [
+            "EventID",
             "ObjectName",
             "OperationType"
         ],
@@ -11986,42 +11986,6 @@
         "required_fields": [
             "EventID",
             "NewValue",
-            "ObjectName",
-            "OperationType"
-        ],
-        "result_type": "event",
-        "source_table": "logs",
-        "logsource": {
-            "product": "windows",
-            "service": "security"
-        },
-        "schema_version": 2
-    },
-    {
-        "title": "UAC Bypass via Event Viewer",
-        "id": "7c81fec3-1c1d-43b0-996a-46753041b1b6",
-        "status": "test",
-        "description": "Detects UAC bypass method using Windows event viewer",
-        "author": "Florian Roth (Nextron Systems)",
-        "tags": [
-            "attack.privilege-escalation",
-            "attack.t1548.002",
-            "car.2019-04-001"
-        ],
-        "falsepositives": [
-            "Unknown"
-        ],
-        "level": "high",
-        "rule": [
-            "SELECT * FROM logs WHERE (EventID=4657 AND OperationType='Existing registry value modified') AND ObjectName LIKE '%\\\\mscfile\\\\shell\\\\open\\\\command' ESCAPE '\\'"
-        ],
-        "filename": "",
-        "channel": [],
-        "eventid": [
-            4657
-        ],
-        "required_fields": [
-            "EventID",
             "ObjectName",
             "OperationType"
         ],
@@ -27372,7 +27336,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\Wuauclt.exe' ESCAPE '\\' OR OriginalFileName='Wuauclt.exe') AND (CommandLine LIKE '%Wuauclt' ESCAPE '\\' OR CommandLine LIKE '%Wuauclt.exe' ESCAPE '\\'))"
+            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\Wuauclt.exe' ESCAPE '\\' OR OriginalFileName='Wuauclt.exe') AND (CommandLine LIKE '%Wuauclt' ESCAPE '\\' OR CommandLine LIKE '%Wuauclt ' ESCAPE '\\' OR CommandLine LIKE '%Wuauclt\"' ESCAPE '\\' OR CommandLine LIKE '%Wuauclt\" ' ESCAPE '\\' OR CommandLine LIKE '%Wuauclt.exe' ESCAPE '\\' OR CommandLine LIKE '%Wuauclt.exe ' ESCAPE '\\' OR CommandLine LIKE '%Wuauclt.exe\"' ESCAPE '\\' OR CommandLine LIKE '%Wuauclt.exe\" ' ESCAPE '\\'))"
         ],
         "filename": "",
         "channel": [],
@@ -28096,7 +28060,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE EventID=4688 AND (((NewProcessName LIKE '%\\\\WerFault.exe' ESCAPE '\\' AND CommandLine LIKE '%WerFault.exe' ESCAPE '\\') OR (NewProcessName LIKE '%\\\\rundll32.exe' ESCAPE '\\' AND CommandLine LIKE '%rundll32.exe' ESCAPE '\\') OR (NewProcessName LIKE '%\\\\regsvcs.exe' ESCAPE '\\' AND CommandLine LIKE '%regsvcs.exe' ESCAPE '\\') OR (NewProcessName LIKE '%\\\\regasm.exe' ESCAPE '\\' AND CommandLine LIKE '%regasm.exe' ESCAPE '\\') OR (NewProcessName LIKE '%\\\\regsvr32.exe' ESCAPE '\\' AND CommandLine LIKE '%regsvr32.exe' ESCAPE '\\')) AND (NOT COALESCE(((ParentProcessName LIKE '%\\\\AppData\\\\Local\\\\Microsoft\\\\EdgeUpdate\\\\Install\\\\{%' ESCAPE '\\' AND NewProcessName LIKE '%\\\\rundll32.exe' ESCAPE '\\' AND CommandLine LIKE '%rundll32.exe' ESCAPE '\\') OR ((ParentProcessName LIKE '%\\\\AppData\\\\Local\\\\BraveSoftware\\\\Brave-Browser\\\\Application\\\\%' ESCAPE '\\' OR ParentProcessName LIKE '%\\\\AppData\\\\Local\\\\Google\\\\Chrome\\\\Application\\\\%' ESCAPE '\\') AND ParentProcessName LIKE '%\\\\Installer\\\\setup.exe' ESCAPE '\\' AND ParentCommandLine LIKE '%--uninstall %' ESCAPE '\\' AND NewProcessName LIKE '%\\\\rundll32.exe' ESCAPE '\\' AND CommandLine LIKE '%rundll32.exe' ESCAPE '\\')), 0)))"
+            "SELECT * FROM logs WHERE EventID=4688 AND (((NewProcessName LIKE '%\\\\WerFault.exe' ESCAPE '\\' AND (CommandLine LIKE '%WerFault.exe' ESCAPE '\\' OR CommandLine LIKE '%WerFault.exe ' ESCAPE '\\' OR CommandLine LIKE '%WerFault.exe\"' ESCAPE '\\' OR CommandLine LIKE '%WerFault.exe\" ' ESCAPE '\\')) OR (NewProcessName LIKE '%\\\\rundll32.exe' ESCAPE '\\' AND (CommandLine LIKE '%rundll32.exe' ESCAPE '\\' OR CommandLine LIKE '%rundll32.exe ' ESCAPE '\\' OR CommandLine LIKE '%rundll32.exe\"' ESCAPE '\\' OR CommandLine LIKE '%rundll32.exe\" ' ESCAPE '\\')) OR (NewProcessName LIKE '%\\\\regsvcs.exe' ESCAPE '\\' AND (CommandLine LIKE '%regsvcs.exe' ESCAPE '\\' OR CommandLine LIKE '%regsvcs.exe ' ESCAPE '\\' OR CommandLine LIKE '%regsvcs.exe\"' ESCAPE '\\' OR CommandLine LIKE '%regsvcs.exe\" ' ESCAPE '\\')) OR (NewProcessName LIKE '%\\\\regasm.exe' ESCAPE '\\' AND (CommandLine LIKE '%regasm.exe' ESCAPE '\\' OR CommandLine LIKE '%regasm.exe ' ESCAPE '\\' OR CommandLine LIKE '%regasm.exe\"' ESCAPE '\\' OR CommandLine LIKE '%regasm.exe\" ' ESCAPE '\\')) OR (NewProcessName LIKE '%\\\\regsvr32.exe' ESCAPE '\\' AND (CommandLine LIKE '%regsvr32.exe' ESCAPE '\\' OR CommandLine LIKE '%regsvr32.exe ' ESCAPE '\\' OR CommandLine LIKE '%regsvr32.exe\"' ESCAPE '\\' OR CommandLine LIKE '%regsvr32.exe\" ' ESCAPE '\\'))) AND (NOT COALESCE(((ParentProcessName LIKE '%\\\\AppData\\\\Local\\\\Microsoft\\\\EdgeUpdate\\\\Install\\\\{%' ESCAPE '\\' AND NewProcessName LIKE '%\\\\rundll32.exe' ESCAPE '\\' AND (CommandLine LIKE '%rundll32.exe' ESCAPE '\\' OR CommandLine LIKE '%rundll32.exe ' ESCAPE '\\' OR CommandLine LIKE '%rundll32.exe\"' ESCAPE '\\' OR CommandLine LIKE '%rundll32.exe\" ' ESCAPE '\\')) OR ((ParentProcessName LIKE '%\\\\AppData\\\\Local\\\\BraveSoftware\\\\Brave-Browser\\\\Application\\\\%' ESCAPE '\\' OR ParentProcessName LIKE '%\\\\AppData\\\\Local\\\\Google\\\\Chrome\\\\Application\\\\%' ESCAPE '\\') AND ParentProcessName LIKE '%\\\\Installer\\\\setup.exe' ESCAPE '\\' AND ParentCommandLine LIKE '%--uninstall %' ESCAPE '\\' AND NewProcessName LIKE '%\\\\rundll32.exe' ESCAPE '\\' AND (CommandLine LIKE '%rundll32.exe' ESCAPE '\\' OR CommandLine LIKE '%rundll32.exe ' ESCAPE '\\' OR CommandLine LIKE '%rundll32.exe\"' ESCAPE '\\' OR CommandLine LIKE '%rundll32.exe\" ' ESCAPE '\\'))), 0)))"
         ],
         "filename": "",
         "channel": [],
@@ -33824,7 +33788,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE EventID=4688 AND (ParentProcessName LIKE '%\\\\msra.exe' ESCAPE '\\' AND ParentCommandLine LIKE '%msra.exe' ESCAPE '\\' AND (NewProcessName LIKE '%\\\\arp.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\cmd.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\net.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\netstat.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\nslookup.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\route.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\schtasks.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\whoami.exe' ESCAPE '\\'))"
+            "SELECT * FROM logs WHERE EventID=4688 AND (ParentProcessName LIKE '%\\\\msra.exe' ESCAPE '\\' AND (ParentCommandLine LIKE '%msra.exe' ESCAPE '\\' OR ParentCommandLine LIKE '%msra.exe ' ESCAPE '\\' OR ParentCommandLine LIKE '%msra.exe\"' ESCAPE '\\' OR ParentCommandLine LIKE '%msra.exe\" ' ESCAPE '\\') AND (NewProcessName LIKE '%\\\\arp.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\cmd.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\net.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\netstat.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\nslookup.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\route.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\schtasks.exe' ESCAPE '\\' OR NewProcessName LIKE '%\\\\whoami.exe' ESCAPE '\\'))"
         ],
         "filename": "",
         "channel": [],
@@ -35681,7 +35645,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\regsvr32.exe' ESCAPE '\\' OR OriginalFileName='REGSVR32.EXE') AND (CommandLine LIKE '%.bin' ESCAPE '\\' OR CommandLine LIKE '%.bmp' ESCAPE '\\' OR CommandLine LIKE '%.cr2' ESCAPE '\\' OR CommandLine LIKE '%.dat' ESCAPE '\\' OR CommandLine LIKE '%.eps' ESCAPE '\\' OR CommandLine LIKE '%.gif' ESCAPE '\\' OR CommandLine LIKE '%.ico' ESCAPE '\\' OR CommandLine LIKE '%.jpeg' ESCAPE '\\' OR CommandLine LIKE '%.jpg' ESCAPE '\\' OR CommandLine LIKE '%.log' ESCAPE '\\' OR CommandLine LIKE '%.nef' ESCAPE '\\' OR CommandLine LIKE '%.orf' ESCAPE '\\' OR CommandLine LIKE '%.png' ESCAPE '\\' OR CommandLine LIKE '%.raw' ESCAPE '\\' OR CommandLine LIKE '%.rtf' ESCAPE '\\' OR CommandLine LIKE '%.sr2' ESCAPE '\\' OR CommandLine LIKE '%.temp' ESCAPE '\\' OR CommandLine LIKE '%.tif' ESCAPE '\\' OR CommandLine LIKE '%.tiff' ESCAPE '\\' OR CommandLine LIKE '%.tmp' ESCAPE '\\' OR CommandLine LIKE '%.txt' ESCAPE '\\'))"
+            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\regsvr32.exe' ESCAPE '\\' OR OriginalFileName='REGSVR32.EXE') AND (CommandLine LIKE '%.bin' ESCAPE '\\' OR CommandLine LIKE '%.bin ' ESCAPE '\\' OR CommandLine LIKE '%.bin\"' ESCAPE '\\' OR CommandLine LIKE '%.bin\" ' ESCAPE '\\' OR CommandLine LIKE '%.bmp' ESCAPE '\\' OR CommandLine LIKE '%.bmp ' ESCAPE '\\' OR CommandLine LIKE '%.bmp\"' ESCAPE '\\' OR CommandLine LIKE '%.bmp\" ' ESCAPE '\\' OR CommandLine LIKE '%.cr2' ESCAPE '\\' OR CommandLine LIKE '%.cr2 ' ESCAPE '\\' OR CommandLine LIKE '%.cr2\"' ESCAPE '\\' OR CommandLine LIKE '%.cr2\" ' ESCAPE '\\' OR CommandLine LIKE '%.dat' ESCAPE '\\' OR CommandLine LIKE '%.dat ' ESCAPE '\\' OR CommandLine LIKE '%.dat\"' ESCAPE '\\' OR CommandLine LIKE '%.dat\" ' ESCAPE '\\' OR CommandLine LIKE '%.eps' ESCAPE '\\' OR CommandLine LIKE '%.eps ' ESCAPE '\\' OR CommandLine LIKE '%.eps\"' ESCAPE '\\' OR CommandLine LIKE '%.eps\" ' ESCAPE '\\' OR CommandLine LIKE '%.gif' ESCAPE '\\' OR CommandLine LIKE '%.gif ' ESCAPE '\\' OR CommandLine LIKE '%.gif\"' ESCAPE '\\' OR CommandLine LIKE '%.gif\" ' ESCAPE '\\' OR CommandLine LIKE '%.ico' ESCAPE '\\' OR CommandLine LIKE '%.ico ' ESCAPE '\\' OR CommandLine LIKE '%.ico\"' ESCAPE '\\' OR CommandLine LIKE '%.ico\" ' ESCAPE '\\' OR CommandLine LIKE '%.jpeg' ESCAPE '\\' OR CommandLine LIKE '%.jpeg ' ESCAPE '\\' OR CommandLine LIKE '%.jpeg\"' ESCAPE '\\' OR CommandLine LIKE '%.jpeg\" ' ESCAPE '\\' OR CommandLine LIKE '%.jpg' ESCAPE '\\' OR CommandLine LIKE '%.jpg ' ESCAPE '\\' OR CommandLine LIKE '%.jpg\"' ESCAPE '\\' OR CommandLine LIKE '%.jpg\" ' ESCAPE '\\' OR CommandLine LIKE '%.log' ESCAPE '\\' OR CommandLine LIKE '%.log ' ESCAPE '\\' OR CommandLine LIKE '%.log\"' ESCAPE '\\' OR CommandLine LIKE '%.log\" ' ESCAPE '\\' OR CommandLine LIKE '%.nef' ESCAPE '\\' OR CommandLine LIKE '%.nef ' ESCAPE '\\' OR CommandLine LIKE '%.nef\"' ESCAPE '\\' OR CommandLine LIKE '%.nef\" ' ESCAPE '\\' OR CommandLine LIKE '%.orf' ESCAPE '\\' OR CommandLine LIKE '%.orf ' ESCAPE '\\' OR CommandLine LIKE '%.orf\"' ESCAPE '\\' OR CommandLine LIKE '%.orf\" ' ESCAPE '\\' OR CommandLine LIKE '%.png' ESCAPE '\\' OR CommandLine LIKE '%.png ' ESCAPE '\\' OR CommandLine LIKE '%.png\"' ESCAPE '\\' OR CommandLine LIKE '%.png\" ' ESCAPE '\\' OR CommandLine LIKE '%.raw' ESCAPE '\\' OR CommandLine LIKE '%.raw ' ESCAPE '\\' OR CommandLine LIKE '%.raw\"' ESCAPE '\\' OR CommandLine LIKE '%.raw\" ' ESCAPE '\\' OR CommandLine LIKE '%.rtf' ESCAPE '\\' OR CommandLine LIKE '%.rtf ' ESCAPE '\\' OR CommandLine LIKE '%.rtf\"' ESCAPE '\\' OR CommandLine LIKE '%.rtf\" ' ESCAPE '\\' OR CommandLine LIKE '%.sr2' ESCAPE '\\' OR CommandLine LIKE '%.sr2 ' ESCAPE '\\' OR CommandLine LIKE '%.sr2\"' ESCAPE '\\' OR CommandLine LIKE '%.sr2\" ' ESCAPE '\\' OR CommandLine LIKE '%.temp' ESCAPE '\\' OR CommandLine LIKE '%.temp ' ESCAPE '\\' OR CommandLine LIKE '%.temp\"' ESCAPE '\\' OR CommandLine LIKE '%.temp\" ' ESCAPE '\\' OR CommandLine LIKE '%.tif' ESCAPE '\\' OR CommandLine LIKE '%.tif ' ESCAPE '\\' OR CommandLine LIKE '%.tif\"' ESCAPE '\\' OR CommandLine LIKE '%.tif\" ' ESCAPE '\\' OR CommandLine LIKE '%.tiff' ESCAPE '\\' OR CommandLine LIKE '%.tiff ' ESCAPE '\\' OR CommandLine LIKE '%.tiff\"' ESCAPE '\\' OR CommandLine LIKE '%.tiff\" ' ESCAPE '\\' OR CommandLine LIKE '%.tmp' ESCAPE '\\' OR CommandLine LIKE '%.tmp ' ESCAPE '\\' OR CommandLine LIKE '%.tmp\"' ESCAPE '\\' OR CommandLine LIKE '%.tmp\" ' ESCAPE '\\' OR CommandLine LIKE '%.txt' ESCAPE '\\' OR CommandLine LIKE '%.txt ' ESCAPE '\\' OR CommandLine LIKE '%.txt\"' ESCAPE '\\' OR CommandLine LIKE '%.txt\" ' ESCAPE '\\'))"
         ],
         "filename": "",
         "channel": [],
@@ -37667,7 +37631,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\mstsc.exe' ESCAPE '\\' OR OriginalFileName='mstsc.exe') AND (CommandLine LIKE '%.rdp' ESCAPE '\\' OR CommandLine LIKE '%.rdp\"' ESCAPE '\\') AND (CommandLine LIKE '%:\\\\Users\\\\Public\\\\%' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\System32\\\\spool\\\\drivers\\\\color%' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\System32\\\\Tasks\\_Migrated %' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\Tasks\\\\%' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\Temp\\\\%' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\Tracing\\\\%' ESCAPE '\\' OR CommandLine LIKE '%\\\\AppData\\\\Local\\\\Temp\\\\%' ESCAPE '\\' OR CommandLine LIKE '%\\\\Downloads\\\\%' ESCAPE '\\'))"
+            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\mstsc.exe' ESCAPE '\\' OR OriginalFileName='mstsc.exe') AND (CommandLine LIKE '%.rdp' ESCAPE '\\' OR CommandLine LIKE '%.rdp ' ESCAPE '\\' OR CommandLine LIKE '%.rdp\"' ESCAPE '\\' OR CommandLine LIKE '%.rdp\" ' ESCAPE '\\') AND (CommandLine LIKE '%:\\\\Users\\\\Public\\\\%' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\System32\\\\spool\\\\drivers\\\\color%' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\System32\\\\Tasks\\_Migrated %' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\Tasks\\\\%' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\Temp\\\\%' ESCAPE '\\' OR CommandLine LIKE '%:\\\\Windows\\\\Tracing\\\\%' ESCAPE '\\' OR CommandLine LIKE '%\\\\AppData\\\\Local\\\\Temp\\\\%' ESCAPE '\\' OR CommandLine LIKE '%\\\\Downloads\\\\%' ESCAPE '\\'))"
         ],
         "filename": "",
         "channel": [],
@@ -38801,7 +38765,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\rundll32.exe' ESCAPE '\\' OR OriginalFileName='RUNDLL32.EXE' OR (CommandLine LIKE '%rundll32.exe%' ESCAPE '\\' OR CommandLine LIKE '%rundll32 %' ESCAPE '\\')) AND (CommandLine LIKE '%.dll%' ESCAPE '\\' AND (CommandLine LIKE '% StartW' ESCAPE '\\' OR CommandLine LIKE '%,StartW' ESCAPE '\\')))"
+            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\rundll32.exe' ESCAPE '\\' OR OriginalFileName='RUNDLL32.EXE' OR (CommandLine LIKE '%rundll32.exe%' ESCAPE '\\' OR CommandLine LIKE '%rundll32 %' ESCAPE '\\')) AND (CommandLine LIKE '%.dll%' ESCAPE '\\' AND (CommandLine LIKE '% StartW' ESCAPE '\\' OR CommandLine LIKE '% StartW\"' ESCAPE '\\' OR CommandLine LIKE '%,StartW' ESCAPE '\\' OR CommandLine LIKE '%,StartW\"' ESCAPE '\\')))"
         ],
         "filename": "",
         "channel": [],
@@ -38871,10 +38835,10 @@
         "schema_version": 2
     },
     {
-        "title": "Suspect Svchost Activity",
+        "title": "Svchost Execution Without CLI Flags",
         "id": "16c37b52-b141-42a5-a3ea-bbe098444397",
         "status": "test",
-        "description": "It is extremely abnormal for svchost.exe to spawn without any CLI arguments and is normally observed when a malicious process spawns the process and injects code into the process memory space.",
+        "description": "Detects svchost.exe execution where the CommandLine contains no flags after the executable name.\nLegitimate svchost instances always include service group flags (e.g. \"-k NetworkService\"), so a\nCommandLine ending at the executable path is abnormal and may indicate a malicious process spawning\nsvchost for code injection or other malicious activity.\n",
         "author": "David Burkett, @signalblur",
         "tags": [
             "attack.privilege-escalation",
@@ -38882,11 +38846,11 @@
             "attack.t1055"
         ],
         "falsepositives": [
-            "Rpcnet.exe / rpcnetp.exe which is a lojack style software. https://www.blackhat.com/docs/us-14/materials/us-14-Kamlyuk-Kamluk-Computrace-Backdoor-Revisited.pdf"
+            "Unknown"
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE EventID=4688 AND ((CommandLine LIKE '%svchost.exe' ESCAPE '\\' AND NewProcessName LIKE '%\\\\svchost.exe' ESCAPE '\\') AND (NOT COALESCE(((ParentProcessName LIKE '%\\\\rpcnet.exe' ESCAPE '\\' OR ParentProcessName LIKE '%\\\\rpcnetp.exe' ESCAPE '\\') OR CommandLine IS NULL), 0)))"
+            "SELECT * FROM logs WHERE EventID=4688 AND (((CommandLine LIKE '%svchost.exe' ESCAPE '\\' OR CommandLine LIKE '%svchost.exe ' ESCAPE '\\' OR CommandLine LIKE '%svchost.exe\"' ESCAPE '\\' OR CommandLine LIKE '%svchost.exe\" ' ESCAPE '\\') AND NewProcessName LIKE '%\\\\svchost.exe' ESCAPE '\\') AND (NOT COALESCE((((ParentProcessName LIKE 'C:\\\\ProgramData\\\\Microsoft\\\\Windows Defender\\\\Platform\\\\%' ESCAPE '\\' OR ParentProcessName LIKE 'C:\\\\Program Files\\\\Windows Defender\\\\%' ESCAPE '\\' OR ParentProcessName LIKE 'C:\\\\Program Files (x86)\\\\Windows Defender\\\\%' ESCAPE '\\') AND ParentProcessName LIKE '%\\\\MsMpEng.exe' ESCAPE '\\') OR ((ParentProcessName LIKE 'C:\\\\Windows\\\\System32\\\\%' ESCAPE '\\' OR ParentProcessName LIKE 'C:\\\\Windows\\\\SysWOW64\\\\%' ESCAPE '\\') AND (ParentProcessName LIKE '%\\\\rpcnet.exe' ESCAPE '\\' OR ParentProcessName LIKE '%\\\\rpcnetp.exe' ESCAPE '\\'))), 0)))"
         ],
         "filename": "",
         "channel": [],
@@ -44082,7 +44046,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\curl.exe' ESCAPE '\\' OR OriginalFileName='curl.exe') AND (CommandLine LIKE '%.githubusercontent.com%' ESCAPE '\\' OR CommandLine LIKE '%0x0.st%' ESCAPE '\\' OR CommandLine LIKE '%anonfiles.com%' ESCAPE '\\' OR CommandLine LIKE '%bashupload.com%' ESCAPE '\\' OR CommandLine LIKE '%cdn.discordapp.com%' ESCAPE '\\' OR CommandLine LIKE '%chunk.io%' ESCAPE '\\' OR CommandLine LIKE '%ddns.net%' ESCAPE '\\' OR CommandLine LIKE '%dl.dropboxusercontent.com%' ESCAPE '\\' OR CommandLine LIKE '%ghostbin.co%' ESCAPE '\\' OR CommandLine LIKE '%github.com%' ESCAPE '\\' OR CommandLine LIKE '%glitch.me%' ESCAPE '\\' OR CommandLine LIKE '%gofile.io%' ESCAPE '\\' OR CommandLine LIKE '%hastebin.com%' ESCAPE '\\' OR CommandLine LIKE '%mediafire.com%' ESCAPE '\\' OR CommandLine LIKE '%mega.nz%' ESCAPE '\\' OR CommandLine LIKE '%onrender.com%' ESCAPE '\\' OR CommandLine LIKE '%pages.dev%' ESCAPE '\\' OR CommandLine LIKE '%paste.ee%' ESCAPE '\\' OR CommandLine LIKE '%pastebin.com%' ESCAPE '\\' OR CommandLine LIKE '%pastebin.pl%' ESCAPE '\\' OR CommandLine LIKE '%pastetext.net%' ESCAPE '\\' OR CommandLine LIKE '%pixeldrain.com%' ESCAPE '\\' OR CommandLine LIKE '%privatlab.com%' ESCAPE '\\' OR CommandLine LIKE '%privatlab.net%' ESCAPE '\\' OR CommandLine LIKE '%send.exploit.in%' ESCAPE '\\' OR CommandLine LIKE '%sendspace.com%' ESCAPE '\\' OR CommandLine LIKE '%storage.googleapis.com%' ESCAPE '\\' OR CommandLine LIKE '%storjshare.io%' ESCAPE '\\' OR CommandLine LIKE '%supabase.co%' ESCAPE '\\' OR CommandLine LIKE '%temp.sh%' ESCAPE '\\' OR CommandLine LIKE '%transfer.sh%' ESCAPE '\\' OR CommandLine LIKE '%trycloudflare.com%' ESCAPE '\\' OR CommandLine LIKE '%ufile.io%' ESCAPE '\\' OR CommandLine LIKE '%w3spaces.com%' ESCAPE '\\' OR CommandLine LIKE '%workers.dev%' ESCAPE '\\' OR CommandLine LIKE '%x0.at%' ESCAPE '\\') AND CommandLine LIKE '%http%' ESCAPE '\\' AND (CommandLine LIKE '% -O%' ESCAPE '\\' OR CommandLine LIKE '%--remote-name%' ESCAPE '\\' OR CommandLine LIKE '%--output%' ESCAPE '\\') AND (CommandLine LIKE '%.ps1' ESCAPE '\\' OR CommandLine LIKE '%.ps1''' ESCAPE '\\' OR CommandLine LIKE '%.ps1\"' ESCAPE '\\' OR CommandLine LIKE '%.dat' ESCAPE '\\' OR CommandLine LIKE '%.dat''' ESCAPE '\\' OR CommandLine LIKE '%.dat\"' ESCAPE '\\' OR CommandLine LIKE '%.msi' ESCAPE '\\' OR CommandLine LIKE '%.msi''' ESCAPE '\\' OR CommandLine LIKE '%.msi\"' ESCAPE '\\' OR CommandLine LIKE '%.bat' ESCAPE '\\' OR CommandLine LIKE '%.bat''' ESCAPE '\\' OR CommandLine LIKE '%.bat\"' ESCAPE '\\' OR CommandLine LIKE '%.exe' ESCAPE '\\' OR CommandLine LIKE '%.exe''' ESCAPE '\\' OR CommandLine LIKE '%.exe\"' ESCAPE '\\' OR CommandLine LIKE '%.vbs' ESCAPE '\\' OR CommandLine LIKE '%.vbs''' ESCAPE '\\' OR CommandLine LIKE '%.vbs\"' ESCAPE '\\' OR CommandLine LIKE '%.vbe' ESCAPE '\\' OR CommandLine LIKE '%.vbe''' ESCAPE '\\' OR CommandLine LIKE '%.vbe\"' ESCAPE '\\' OR CommandLine LIKE '%.hta' ESCAPE '\\' OR CommandLine LIKE '%.hta''' ESCAPE '\\' OR CommandLine LIKE '%.hta\"' ESCAPE '\\' OR CommandLine LIKE '%.dll' ESCAPE '\\' OR CommandLine LIKE '%.dll''' ESCAPE '\\' OR CommandLine LIKE '%.dll\"' ESCAPE '\\' OR CommandLine LIKE '%.psm1' ESCAPE '\\' OR CommandLine LIKE '%.psm1''' ESCAPE '\\' OR CommandLine LIKE '%.psm1\"' ESCAPE '\\'))"
+            "SELECT * FROM logs WHERE EventID=4688 AND ((NewProcessName LIKE '%\\\\curl.exe' ESCAPE '\\' OR OriginalFileName='curl.exe') AND (CommandLine LIKE '%.githubusercontent.com%' ESCAPE '\\' OR CommandLine LIKE '%0x0.st%' ESCAPE '\\' OR CommandLine LIKE '%anonfiles.com%' ESCAPE '\\' OR CommandLine LIKE '%bashupload.com%' ESCAPE '\\' OR CommandLine LIKE '%cdn.discordapp.com%' ESCAPE '\\' OR CommandLine LIKE '%chunk.io%' ESCAPE '\\' OR CommandLine LIKE '%ddns.net%' ESCAPE '\\' OR CommandLine LIKE '%dl.dropboxusercontent.com%' ESCAPE '\\' OR CommandLine LIKE '%ghostbin.co%' ESCAPE '\\' OR CommandLine LIKE '%github.com%' ESCAPE '\\' OR CommandLine LIKE '%glitch.me%' ESCAPE '\\' OR CommandLine LIKE '%gofile.io%' ESCAPE '\\' OR CommandLine LIKE '%hastebin.com%' ESCAPE '\\' OR CommandLine LIKE '%mediafire.com%' ESCAPE '\\' OR CommandLine LIKE '%mega.nz%' ESCAPE '\\' OR CommandLine LIKE '%onrender.com%' ESCAPE '\\' OR CommandLine LIKE '%pages.dev%' ESCAPE '\\' OR CommandLine LIKE '%paste.ee%' ESCAPE '\\' OR CommandLine LIKE '%pastebin.com%' ESCAPE '\\' OR CommandLine LIKE '%pastebin.pl%' ESCAPE '\\' OR CommandLine LIKE '%pastetext.net%' ESCAPE '\\' OR CommandLine LIKE '%pixeldrain.com%' ESCAPE '\\' OR CommandLine LIKE '%privatlab.com%' ESCAPE '\\' OR CommandLine LIKE '%privatlab.net%' ESCAPE '\\' OR CommandLine LIKE '%send.exploit.in%' ESCAPE '\\' OR CommandLine LIKE '%sendspace.com%' ESCAPE '\\' OR CommandLine LIKE '%storage.googleapis.com%' ESCAPE '\\' OR CommandLine LIKE '%storjshare.io%' ESCAPE '\\' OR CommandLine LIKE '%supabase.co%' ESCAPE '\\' OR CommandLine LIKE '%temp.sh%' ESCAPE '\\' OR CommandLine LIKE '%transfer.sh%' ESCAPE '\\' OR CommandLine LIKE '%trycloudflare.com%' ESCAPE '\\' OR CommandLine LIKE '%ufile.io%' ESCAPE '\\' OR CommandLine LIKE '%w3spaces.com%' ESCAPE '\\' OR CommandLine LIKE '%workers.dev%' ESCAPE '\\' OR CommandLine LIKE '%x0.at%' ESCAPE '\\') AND CommandLine LIKE '%http%' ESCAPE '\\' AND (CommandLine LIKE '% -O%' ESCAPE '\\' OR CommandLine LIKE '%--remote-name%' ESCAPE '\\' OR CommandLine LIKE '%--output%' ESCAPE '\\') AND (CommandLine LIKE '%.ps1' ESCAPE '\\' OR CommandLine LIKE '%.ps1 ' ESCAPE '\\' OR CommandLine LIKE '%.ps1''' ESCAPE '\\' OR CommandLine LIKE '%.ps1'' ' ESCAPE '\\' OR CommandLine LIKE '%.ps1\"' ESCAPE '\\' OR CommandLine LIKE '%.ps1\" ' ESCAPE '\\' OR CommandLine LIKE '%.dat' ESCAPE '\\' OR CommandLine LIKE '%.dat ' ESCAPE '\\' OR CommandLine LIKE '%.dat''' ESCAPE '\\' OR CommandLine LIKE '%.dat'' ' ESCAPE '\\' OR CommandLine LIKE '%.dat\"' ESCAPE '\\' OR CommandLine LIKE '%.dat\" ' ESCAPE '\\' OR CommandLine LIKE '%.msi' ESCAPE '\\' OR CommandLine LIKE '%.msi ' ESCAPE '\\' OR CommandLine LIKE '%.msi''' ESCAPE '\\' OR CommandLine LIKE '%.msi'' ' ESCAPE '\\' OR CommandLine LIKE '%.msi\"' ESCAPE '\\' OR CommandLine LIKE '%.msi\" ' ESCAPE '\\' OR CommandLine LIKE '%.bat' ESCAPE '\\' OR CommandLine LIKE '%.bat ' ESCAPE '\\' OR CommandLine LIKE '%.bat''' ESCAPE '\\' OR CommandLine LIKE '%.bat'' ' ESCAPE '\\' OR CommandLine LIKE '%.bat\"' ESCAPE '\\' OR CommandLine LIKE '%.bat\" ' ESCAPE '\\' OR CommandLine LIKE '%.exe' ESCAPE '\\' OR CommandLine LIKE '%.exe ' ESCAPE '\\' OR CommandLine LIKE '%.exe''' ESCAPE '\\' OR CommandLine LIKE '%.exe'' ' ESCAPE '\\' OR CommandLine LIKE '%.exe\"' ESCAPE '\\' OR CommandLine LIKE '%.exe\" ' ESCAPE '\\' OR CommandLine LIKE '%.vbs' ESCAPE '\\' OR CommandLine LIKE '%.vbs ' ESCAPE '\\' OR CommandLine LIKE '%.vbs''' ESCAPE '\\' OR CommandLine LIKE '%.vbs'' ' ESCAPE '\\' OR CommandLine LIKE '%.vbs\"' ESCAPE '\\' OR CommandLine LIKE '%.vbs\" ' ESCAPE '\\' OR CommandLine LIKE '%.vbe' ESCAPE '\\' OR CommandLine LIKE '%.vbe ' ESCAPE '\\' OR CommandLine LIKE '%.vbe''' ESCAPE '\\' OR CommandLine LIKE '%.vbe'' ' ESCAPE '\\' OR CommandLine LIKE '%.vbe\"' ESCAPE '\\' OR CommandLine LIKE '%.vbe\" ' ESCAPE '\\' OR CommandLine LIKE '%.hta' ESCAPE '\\' OR CommandLine LIKE '%.hta ' ESCAPE '\\' OR CommandLine LIKE '%.hta''' ESCAPE '\\' OR CommandLine LIKE '%.hta'' ' ESCAPE '\\' OR CommandLine LIKE '%.hta\"' ESCAPE '\\' OR CommandLine LIKE '%.hta\" ' ESCAPE '\\' OR CommandLine LIKE '%.dll' ESCAPE '\\' OR CommandLine LIKE '%.dll ' ESCAPE '\\' OR CommandLine LIKE '%.dll''' ESCAPE '\\' OR CommandLine LIKE '%.dll'' ' ESCAPE '\\' OR CommandLine LIKE '%.dll\"' ESCAPE '\\' OR CommandLine LIKE '%.dll\" ' ESCAPE '\\' OR CommandLine LIKE '%.psm1' ESCAPE '\\' OR CommandLine LIKE '%.psm1 ' ESCAPE '\\' OR CommandLine LIKE '%.psm1''' ESCAPE '\\' OR CommandLine LIKE '%.psm1'' ' ESCAPE '\\' OR CommandLine LIKE '%.psm1\"' ESCAPE '\\' OR CommandLine LIKE '%.psm1\" ' ESCAPE '\\'))"
         ],
         "filename": "",
         "channel": [],
@@ -44573,7 +44537,7 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE EventID=4688 AND (((NewProcessName LIKE '%\\\\reg.exe' ESCAPE '\\' OR OriginalFileName='reg.exe') AND (CommandLine LIKE '%add%' ESCAPE '\\' AND CommandLine LIKE '%CurrentVersion\\\\Control Panel\\\\CPLs%' ESCAPE '\\')) OR (CommandLine LIKE '%.cpl' ESCAPE '\\' AND (NOT COALESCE(((CommandLine LIKE '%\\\\System32\\\\%' ESCAPE '\\' OR CommandLine LIKE '%\\%System\\%%' ESCAPE '\\' OR CommandLine LIKE '%|C:\\\\Windows\\\\system32|%' ESCAPE '\\') OR (CommandLine LIKE '%regsvr32 %' ESCAPE '\\' AND CommandLine LIKE '% /s %' ESCAPE '\\' AND CommandLine LIKE '%igfxCPL.cpl%' ESCAPE '\\')), 0))))"
+            "SELECT * FROM logs WHERE EventID=4688 AND (((NewProcessName LIKE '%\\\\reg.exe' ESCAPE '\\' OR OriginalFileName='reg.exe') AND (CommandLine LIKE '%add%' ESCAPE '\\' AND CommandLine LIKE '%CurrentVersion\\\\Control Panel\\\\CPLs%' ESCAPE '\\')) OR ((CommandLine LIKE '%.cpl' ESCAPE '\\' OR CommandLine LIKE '%.cpl ' ESCAPE '\\' OR CommandLine LIKE '%.cpl\"' ESCAPE '\\' OR CommandLine LIKE '%.cpl\" ' ESCAPE '\\') AND (NOT COALESCE(((CommandLine LIKE '%\\\\System32\\\\%' ESCAPE '\\' OR CommandLine LIKE '%\\%System\\%%' ESCAPE '\\' OR CommandLine LIKE '%|C:\\\\Windows\\\\system32|%' ESCAPE '\\') OR (CommandLine LIKE '%regsvr32 %' ESCAPE '\\' AND CommandLine LIKE '% /s %' ESCAPE '\\' AND CommandLine LIKE '%igfxCPL.cpl%' ESCAPE '\\')), 0))))"
         ],
         "filename": "",
         "channel": [],
@@ -80027,7 +79991,7 @@
         ],
         "level": "medium",
         "rule": [
-            "SELECT * FROM logs WHERE ((Image LIKE '%\\\\powershell.exe' ESCAPE '\\' OR Image LIKE '%\\\\powershell\\_ise.exe' ESCAPE '\\' OR Image LIKE '%\\\\pwsh.exe' ESCAPE '\\') AND (TargetFilename LIKE '%.bat' ESCAPE '\\' OR TargetFilename LIKE '%.chm' ESCAPE '\\' OR TargetFilename LIKE '%.cmd' ESCAPE '\\' OR TargetFilename LIKE '%.com' ESCAPE '\\' OR TargetFilename LIKE '%.dll' ESCAPE '\\' OR TargetFilename LIKE '%.exe' ESCAPE '\\' OR TargetFilename LIKE '%.hta' ESCAPE '\\' OR TargetFilename LIKE '%.jar' ESCAPE '\\' OR TargetFilename LIKE '%.js' ESCAPE '\\' OR TargetFilename LIKE '%.ocx' ESCAPE '\\' OR TargetFilename LIKE '%.scr' ESCAPE '\\' OR TargetFilename LIKE '%.sys' ESCAPE '\\' OR TargetFilename LIKE '%.vbe' ESCAPE '\\' OR TargetFilename LIKE '%.vbs' ESCAPE '\\' OR TargetFilename LIKE '%.wsf' ESCAPE '\\')) AND (NOT COALESCE(((TargetFilename LIKE 'C:\\\\Users\\\\%' ESCAPE '\\' AND TargetFilename LIKE '%\\\\AppData\\\\Local\\\\Temp\\\\%' ESCAPE '\\' AND (TargetFilename LIKE '%.dll' ESCAPE '\\' OR TargetFilename LIKE '%.exe' ESCAPE '\\')) OR ((TargetFilename LIKE 'C:\\\\Windows\\\\Temp\\\\%' ESCAPE '\\' OR TargetFilename LIKE 'C:\\\\Windows\\\\SystemTemp\\\\%' ESCAPE '\\') AND (TargetFilename LIKE '%.dll' ESCAPE '\\' OR TargetFilename LIKE '%.exe' ESCAPE '\\')) OR (TargetFilename LIKE 'C:\\\\Users\\\\%' ESCAPE '\\' AND TargetFilename LIKE '%\\\\WindowsPowerShell\\\\Modules\\\\%' ESCAPE '\\' AND TargetFilename LIKE '%.dll' ESCAPE '\\') OR (TargetFilename LIKE 'C:\\\\Program Files\\\\PackageManagement\\\\ProviderAssemblies\\\\nuget\\\\%' ESCAPE '\\' AND TargetFilename LIKE '%\\\\Microsoft.PackageManagement.NuGetProvider.dll' ESCAPE '\\')), 0))"
+            "SELECT * FROM logs WHERE ((Image LIKE '%\\\\powershell.exe' ESCAPE '\\' OR Image LIKE '%\\\\powershell\\_ise.exe' ESCAPE '\\' OR Image LIKE '%\\\\pwsh.exe' ESCAPE '\\') AND (TargetFilename LIKE '%.bat' ESCAPE '\\' OR TargetFilename LIKE '%.chm' ESCAPE '\\' OR TargetFilename LIKE '%.cmd' ESCAPE '\\' OR TargetFilename LIKE '%.com' ESCAPE '\\' OR TargetFilename LIKE '%.dll' ESCAPE '\\' OR TargetFilename LIKE '%.exe' ESCAPE '\\' OR TargetFilename LIKE '%.hta' ESCAPE '\\' OR TargetFilename LIKE '%.jar' ESCAPE '\\' OR TargetFilename LIKE '%.js' ESCAPE '\\' OR TargetFilename LIKE '%.jse' ESCAPE '\\' OR TargetFilename LIKE '%.ocx' ESCAPE '\\' OR TargetFilename LIKE '%.scr' ESCAPE '\\' OR TargetFilename LIKE '%.sys' ESCAPE '\\' OR TargetFilename LIKE '%.vbe' ESCAPE '\\' OR TargetFilename LIKE '%.vbs' ESCAPE '\\' OR TargetFilename LIKE '%.wsf' ESCAPE '\\')) AND (NOT COALESCE(((TargetFilename LIKE 'C:\\\\Users\\\\%' ESCAPE '\\' AND TargetFilename LIKE '%\\\\AppData\\\\Local\\\\Temp\\\\%' ESCAPE '\\' AND (TargetFilename LIKE '%.dll' ESCAPE '\\' OR TargetFilename LIKE '%.exe' ESCAPE '\\')) OR ((TargetFilename LIKE 'C:\\\\Windows\\\\Temp\\\\%' ESCAPE '\\' OR TargetFilename LIKE 'C:\\\\Windows\\\\SystemTemp\\\\%' ESCAPE '\\') AND (TargetFilename LIKE '%.dll' ESCAPE '\\' OR TargetFilename LIKE '%.exe' ESCAPE '\\')) OR (TargetFilename LIKE 'C:\\\\Users\\\\%' ESCAPE '\\' AND TargetFilename LIKE '%\\\\WindowsPowerShell\\\\Modules\\\\%' ESCAPE '\\' AND TargetFilename LIKE '%.dll' ESCAPE '\\') OR (TargetFilename LIKE 'C:\\\\Program Files\\\\PackageManagement\\\\ProviderAssemblies\\\\nuget\\\\%' ESCAPE '\\' AND TargetFilename LIKE '%\\\\Microsoft.PackageManagement.NuGetProvider.dll' ESCAPE '\\')), 0))"
         ],
         "filename": "",
         "channel": [],
