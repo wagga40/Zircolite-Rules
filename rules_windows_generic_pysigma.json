@@ -8526,7 +8526,7 @@
         "title": "Apache Spark Shell Command Injection - ProcessCreation",
         "id": "c8a5f584-cdc8-42cc-8cce-0398e4265de3",
         "status": "test",
-        "description": "Detects attempts to exploit an apache spark server via CVE-2014-6287 from a commandline perspective",
+        "description": "Detects attempts to exploit an apache spark server via CVE-2022-33891 from a commandline perspective",
         "author": "Nasreddine Bencherchali (Nextron Systems)",
         "tags": [
             "attack.initial-access",
@@ -8539,14 +8539,14 @@
         ],
         "level": "high",
         "rule": [
-            "SELECT * FROM logs WHERE ParentImage LIKE '%\\\\bash' ESCAPE '\\' AND (CommandLine LIKE '%id -Gn `%' ESCAPE '\\' OR CommandLine LIKE '%id -Gn ''%' ESCAPE '\\')"
+            "SELECT * FROM logs WHERE Image LIKE '%/bash' ESCAPE '\\' AND (CommandLine LIKE '%id -Gn `%' ESCAPE '\\' OR CommandLine LIKE '%id -Gn ''%' ESCAPE '\\')"
         ],
         "filename": "",
         "channel": [],
         "eventid": [],
         "required_fields": [
             "CommandLine",
-            "ParentImage"
+            "Image"
         ],
         "result_type": "event",
         "source_table": "logs",
@@ -8560,7 +8560,7 @@
         "title": "Apache Spark Shell Command Injection - Weblogs",
         "id": "1a9a04fd-02d1-465c-abad-d733fd409f9c",
         "status": "test",
-        "description": "Detects attempts to exploit an apache spark server via CVE-2014-6287 from a weblogs perspective",
+        "description": "Detects attempts to exploit an apache spark server via CVE-2022-33891 from a weblogs perspective",
         "author": "Nasreddine Bencherchali (Nextron Systems)",
         "tags": [
             "attack.initial-access",
@@ -102231,7 +102231,7 @@
         ],
         "level": "medium",
         "rule": [
-            "SELECT * FROM logs WHERE TargetObject LIKE '%\\\\shell\\\\open\\\\command' ESCAPE '\\' AND (NOT COALESCE((Image LIKE '%C:\\\\Windows\\\\explorer.exe' ESCAPE '\\' OR Image LIKE 'C:\\\\Windows\\\\system32\\\\svchost.exe' ESCAPE '\\' OR (Image LIKE 'C:\\\\Windows\\\\System32\\\\msiexec.exe' ESCAPE '\\' OR Image LIKE 'C:\\\\Windows\\\\SysWOW64\\\\msiexec.exe' ESCAPE '\\') OR (Image LIKE 'C:\\\\Program Files\\\\%' ESCAPE '\\' OR Image LIKE 'C:\\\\Program Files (x86)\\\\%' ESCAPE '\\') OR Image LIKE 'C:\\\\Windows\\\\System32\\\\OpenWith.exe' ESCAPE '\\'), 0)) AND (NOT COALESCE(((Image LIKE '%\\\\Dropbox.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Dropbox.%' ESCAPE '\\') OR (Image LIKE '%\\\\AppData\\\\Local\\\\Temp\\\\Wireshark\\_uninstaller.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\wireshark-capture-file\\\\%' ESCAPE '\\') OR (Image LIKE '%peazip%' ESCAPE '\\' AND TargetObject LIKE '%\\\\PeaZip.%' ESCAPE '\\') OR (Image LIKE '%\\\\Everything.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Everything.%' ESCAPE '\\') OR Image LIKE 'C:\\\\Windows\\\\Installer\\\\MSI%' ESCAPE '\\' OR (Image LIKE 'C:\\\\Program Files (x86)\\\\Java\\\\%' ESCAPE '\\' AND Image LIKE '%\\\\installer.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Classes\\\\WOW6432Node\\\\CLSID\\\\{4299124F-F2C3-41b4-9C73-9236B2AD0E8F}%' ESCAPE '\\') OR Image LIKE '%\\\\Microsoft\\\\EdgeUpdate\\\\Install%' ESCAPE '\\' OR ((Image LIKE 'C:\\\\Program Files (x86)\\\\Avira\\\\Antivirus\\\\' ESCAPE '\\' OR Image LIKE 'C:\\\\Program Files\\\\Avira\\\\Antivirus\\\\' ESCAPE '\\') AND (TargetObject LIKE '%\\\\CLSID\\\\{305CA226-D286-468e-B848-2B2E8E697B74}\\\\Shell\\\\Open\\\\Command' ESCAPE '\\' OR TargetObject LIKE '%\\\\AntiVir.Keyfile\\\\shell\\\\open\\\\command' ESCAPE '\\')) OR ((Image LIKE '%AppData\\\\Local\\\\Temp%' ESCAPE '\\' AND Image LIKE '%\\\\setup.exe%' ESCAPE '\\') OR (Image LIKE '%\\\\Temp\\\\is-%' ESCAPE '\\' AND Image LIKE '%\\\\target.tmp%' ESCAPE '\\')) OR Image LIKE '%\\\\ninite.exe' ESCAPE '\\' OR (Image LIKE '%\\\\reg.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Discord\\\\shell\\\\open\\\\command' ESCAPE '\\') OR (Image LIKE '%\\\\Spotify.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Spotify\\\\shell\\\\open\\\\command' ESCAPE '\\') OR (Image LIKE '%C:\\\\eclipse\\\\eclipse.exe' ESCAPE '\\' AND TargetObject LIKE '%\\_Classes\\\\eclipse+%' ESCAPE '\\') OR (Image LIKE '%\\\\Temp%' ESCAPE '\\' AND Image LIKE '%\\\\TeamViewer%' ESCAPE '\\')), 0))"
+            "SELECT * FROM logs WHERE TargetObject LIKE '%\\\\shell\\\\open\\\\command' ESCAPE '\\' AND (NOT COALESCE((Image LIKE '%C:\\\\Windows\\\\explorer.exe' ESCAPE '\\' OR Image LIKE 'C:\\\\Windows\\\\system32\\\\svchost.exe' ESCAPE '\\' OR (Image LIKE 'C:\\\\Windows\\\\System32\\\\msiexec.exe' ESCAPE '\\' OR Image LIKE 'C:\\\\Windows\\\\SysWOW64\\\\msiexec.exe' ESCAPE '\\') OR (Image LIKE 'C:\\\\Program Files\\\\%' ESCAPE '\\' OR Image LIKE 'C:\\\\Program Files (x86)\\\\%' ESCAPE '\\') OR Image LIKE 'C:\\\\Windows\\\\System32\\\\OpenWith.exe' ESCAPE '\\'), 0)) AND (NOT COALESCE(((Image LIKE '%\\\\Dropbox.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Dropbox.%' ESCAPE '\\') OR (Image LIKE '%\\\\AppData\\\\Local\\\\Temp\\\\Wireshark\\_uninstaller.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\wireshark-capture-file\\\\%' ESCAPE '\\') OR (Image LIKE '%peazip%' ESCAPE '\\' AND TargetObject LIKE '%\\\\PeaZip.%' ESCAPE '\\') OR (Image LIKE '%\\\\Everything.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Everything.%' ESCAPE '\\') OR Image LIKE 'C:\\\\Windows\\\\Installer\\\\MSI%' ESCAPE '\\' OR (Image LIKE 'C:\\\\Program Files (x86)\\\\Java\\\\%' ESCAPE '\\' AND Image LIKE '%\\\\installer.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Classes\\\\WOW6432Node\\\\CLSID\\\\{4299124F-F2C3-41b4-9C73-9236B2AD0E8F}%' ESCAPE '\\') OR Image LIKE '%\\\\Microsoft\\\\EdgeUpdate\\\\Install%' ESCAPE '\\' OR ((Image LIKE 'C:\\\\Program Files (x86)\\\\Avira\\\\Antivirus\\\\%' ESCAPE '\\' OR Image LIKE 'C:\\\\Program Files\\\\Avira\\\\Antivirus\\\\%' ESCAPE '\\') AND (TargetObject LIKE '%\\\\CLSID\\\\{305CA226-D286-468e-B848-2B2E8E697B74}\\\\Shell\\\\Open\\\\Command' ESCAPE '\\' OR TargetObject LIKE '%\\\\AntiVir.Keyfile\\\\shell\\\\open\\\\command' ESCAPE '\\')) OR ((Image LIKE '%AppData\\\\Local\\\\Temp%' ESCAPE '\\' AND Image LIKE '%\\\\setup.exe%' ESCAPE '\\') OR (Image LIKE '%\\\\Temp\\\\is-%' ESCAPE '\\' AND Image LIKE '%\\\\target.tmp%' ESCAPE '\\')) OR Image LIKE '%\\\\ninite.exe' ESCAPE '\\' OR (Image LIKE '%\\\\reg.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Discord\\\\shell\\\\open\\\\command' ESCAPE '\\') OR (Image LIKE '%\\\\Spotify.exe' ESCAPE '\\' AND TargetObject LIKE '%\\\\Spotify\\\\shell\\\\open\\\\command' ESCAPE '\\') OR (Image LIKE '%C:\\\\eclipse\\\\eclipse.exe' ESCAPE '\\' AND TargetObject LIKE '%\\_Classes\\\\eclipse+%' ESCAPE '\\') OR (Image LIKE '%\\\\Temp%' ESCAPE '\\' AND Image LIKE '%\\\\TeamViewer%' ESCAPE '\\')), 0))"
         ],
         "filename": "",
         "channel": [],
